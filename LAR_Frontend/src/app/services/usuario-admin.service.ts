@@ -1,3 +1,4 @@
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -30,9 +31,11 @@ export interface AtualizarUsuarioAdmin {
 export class UsuarioAdminService {
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = 'http://localhost:8080/admin/usuarios';
   private readonly apiUrl = `${environment.apiUrl}/admin/usuarios`;
+
+  listar(): Observable<UsuarioAdmin[]> {
     return this.http.get<UsuarioAdmin[]>(this.apiUrl);
+  }
 
   buscarPorId(id: number): Observable<UsuarioAdmin> {
     return this.http.get<UsuarioAdmin>(`${this.apiUrl}/${id}`);
