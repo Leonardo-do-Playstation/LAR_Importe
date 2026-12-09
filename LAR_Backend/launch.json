@@ -1,8 +1,12 @@
 {
     "env": {
         "MYSQL_DATABASE": "lar_db",
-        "MYSQL_USER": "admin",
-        "MYSQL_PASSWORD": "caramelo",
-        "MYSQL_PORT": "3307"
+        "MYSQL_USER": "lar",
+        "MYSQL_PASSWORD": "f430642897fa72b986c828f3f26770f5d924d52cb08307e4",
+        "MYSQL_PORT": "3307",
+        "MINIO_ACCESS_KEY": "lar-minio",
+        "MINIO_SECRET_KEY": "4bce8f0c6168c0a36d10c8d17300608704f777e1f5153df0",
+        "MINIO_BUCKET": "animais",
+        "JWT_SECRET": "d9832497395bffb31cd2aac094cbf44c21972f1527889c86"
     }
 }

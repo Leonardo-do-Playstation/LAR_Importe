@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export type StatusOng = 'PENDENTE' | 'APROVADA' | 'RECUSADA';
 
@@ -18,7 +19,7 @@ export interface OngPendente {
 @Injectable({ providedIn: 'root' })
 export class OngAdminService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/admin/ongs';
+  private readonly apiUrl = `${environment.apiUrl}/admin/ongs`;
 
   listarPendentes(): Observable<OngPendente[]> {
     return this.http.get<OngPendente[]>(`${this.apiUrl}/pendentes`);

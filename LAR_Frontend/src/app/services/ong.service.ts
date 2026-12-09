@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
+import { environment } from '../../environments/environment';
 import { PerfilDetalhe } from './conta.service';
 
 export interface OngPublica {
@@ -20,13 +20,12 @@ export interface OngPublica {
 export class OngService {
   private readonly http = inject(HttpClient);
 
+
   private readonly apiUrl = 'http://localhost:8080/ongs';
 
   private readonly fotoUrl = 'http://localhost:8080/ong/perfil/foto';
-
   listar(nome = '', cidade = ''): Observable<OngPublica[]> {
     let params = new HttpParams();
-
     if (nome.trim()) {
       params = params.set('nome', nome.trim());
     }

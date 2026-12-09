@@ -1,0 +1,12 @@
+.env
+*.env.local
+*.sql
+node_modules/
+dist/
+.angular/
+target/
+.vscode/*
+!.vscode/launch.json
+.idea/
+*.iml
+HELP.md

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export type TipoUsuario = 'ADMINISTRADOR' | 'ONG' | 'ADOTANTE';
 
@@ -32,7 +33,7 @@ interface LoginRequest {
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly apiUrl = 'http://localhost:8080/auth';
+  private readonly apiUrl = `${environment.apiUrl}/auth`;
   private readonly tokenKey = 'token';
   private readonly perfilKey = 'perfil';
 

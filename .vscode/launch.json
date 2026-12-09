@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "LAR Backend",
+      "request": "launch",
+      "mainClass": "com.lar.DemoApplication",
+      "projectName": "demo",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}

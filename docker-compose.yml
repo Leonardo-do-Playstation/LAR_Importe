@@ -3,57 +3,15 @@ services:
     image: mysql:8.4
     container_name: lar_mysql
     restart: unless-stopped
-
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-
     ports:
       - "${MYSQL_PORT}:3306"
-
     volumes:
       - mysql_data:/var/lib/mysql
 
-  minio:
-    image: quay.io/minio/minio:latest
-    container_name: lar_minio
-    restart: unless-stopped
-
-    environment:
-      MINIO_ROOT_USER: admin
-      MINIO_ROOT_PASSWORD: minio12345
-
-    ports:
-      - "9000:9000" 
-      - "9001:9001" 
-
-    volumes:
-      - minio_data:/data
-
-    command: server /data --console-address ":9001"
-
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  minio-init:
-    image: quay.io/minio/mc:latest
-    container_name: lar_minio_init
-    depends_on:
-      minio:
-        condition: service_healthy
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 admin minio12345;
-      mc mb --ignore-existing local/animais;
-      mc anonymous set download local/animais;
-      exit 0;
-      "
-
 volumes:
   mysql_data:
-  minio_data:

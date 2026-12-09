@@ -13,6 +13,7 @@ import { BotaoVoltarComponent } from '../../components/botao-voltar/botao-voltar
 import { TermosComponent } from '../termos/termos.component';
 import { PrivacidadeComponent } from '../privacidade/privacidade.component';
 import type { FormularioComAlteracoesPendentes } from '../../services/confirmar-saida-formulario.guard';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-cadastro',
@@ -48,7 +49,7 @@ export class CadastroComponent implements FormularioComAlteracoesPendentes {
 
   private elementoFocoAnterior: HTMLElement | null = null;
 
-  private readonly apiUrl = 'http://localhost:8080';
+  private readonly apiUrl = environment.apiUrl;
 
   constructor(
     private formBuilder: FormBuilder,

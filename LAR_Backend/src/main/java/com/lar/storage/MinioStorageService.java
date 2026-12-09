@@ -15,6 +15,12 @@ public class MinioStorageService implements StorageService {
     @Value("${minio.endpoint}")
     private String endpoint;
 
+    @Value("${minio.public-url}")
+    private String publicUrl;
+
+    @Value("${minio.region:}")
+    private String region;
+
     @Value("${minio.access-key}")
     private String accessKey;
 
@@ -25,13 +31,16 @@ public class MinioStorageService implements StorageService {
     private String bucket;
 
     private MinioClient buildClient() {
-        return MinioClient.builder()
-                .endpoint(endpoint)
-                .credentials(accessKey, secretKey)
-                .build();
+    MinioClient.Builder builder = MinioClient.builder()
+            .endpoint(endpoint)
+            .credentials(accessKey, secretKey);
+
+    if (region != null && !region.isBlank()) {
+        builder.region(region);
     }
 
-    @Override
+    return builder.build();
+}
     public String upload(MultipartFile arquivo) {
         try {
             MinioClient client = buildClient();
@@ -45,7 +54,7 @@ public class MinioStorageService implements StorageService {
                             .contentType(arquivo.getContentType())
                             .build());
 
-            return endpoint + "/" + bucket + "/" + nomeArquivo;
+            return publicUrl + "/" + nomeArquivo;
 
         } catch (Exception e) {
             throw new RuntimeException("Erro ao enviar imagem: " + e.getMessage(), e);
@@ -67,8 +76,6 @@ public class MinioStorageService implements StorageService {
                             .object(nomeArquivo)
                             .build());
         } catch (Exception e) {
-            // Sout apenas para registrar erro ao remover imagem, porém executa o delete no
-            // banco
             System.err.println("Falha ao remover imagem do storage: " + e.getMessage());
         }
     }

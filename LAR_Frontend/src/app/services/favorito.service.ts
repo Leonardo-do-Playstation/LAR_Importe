@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { AnimalCatalogo } from './catalogo-animais.service';
+import { environment } from '../../environments/environment';
 
 export interface FavoritoResposta {
   animal: AnimalCatalogo;
@@ -14,7 +15,7 @@ export interface FavoritoResposta {
 export class FavoritoService {
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = 'http://localhost:8080/favoritos';
+  private readonly apiUrl = `${environment.apiUrl}/favoritos`;
 
   favoritar(animalId: number): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/${animalId}`, {});

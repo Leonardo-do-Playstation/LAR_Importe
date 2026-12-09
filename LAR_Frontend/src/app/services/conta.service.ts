@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 import { TipoUsuario } from './auth.service';
 
@@ -35,7 +36,7 @@ export interface MensagemResponse {
 export class ContaService {
   private readonly http = inject(HttpClient);
 
-  private readonly baseUrl = 'http://localhost:8080';
+  private readonly baseUrl = environment.apiUrl;
 
   private urlPerfil(tipo: TipoUsuario): string {
     switch (tipo) {

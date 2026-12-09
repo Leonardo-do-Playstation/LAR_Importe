@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface OngResumo {
   id: number;
@@ -58,7 +59,7 @@ export const ANIMAIS_POR_PAGINA = 40;
 export class CatalogoAnimaisService {
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = 'http://localhost:8080/animais';
+  private readonly apiUrl = `${environment.apiUrl}/animais`;
 
   buscarPorId(id: number): Observable<AnimalCatalogo> {
     return this.http.get<AnimalCatalogo>(`${this.apiUrl}/${id}`);
