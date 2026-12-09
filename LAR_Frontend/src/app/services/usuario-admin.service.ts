@@ -33,7 +33,7 @@ export class UsuarioAdminService {
 
   private readonly apiUrl = `${environment.apiUrl}/admin/usuarios`;
 
-  listar(): Observable<UsuarioAdmin[]> {
+  listarTodos(): Observable<UsuarioAdmin[]> {
     return this.http.get<UsuarioAdmin[]>(this.apiUrl);
   }
 

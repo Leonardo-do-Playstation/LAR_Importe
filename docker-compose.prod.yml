@@ -1,6 +1,6 @@
 services:
 
-  # ---------- Porta de entrada: HTTPS + Angular + proxy ----------
+  # ---------- Porta de entrada: HTTPS + Angular + proxy para a API ----------
   caddy:
     build: ./LAR_Frontend
     container_name: lar_caddy
@@ -17,8 +17,6 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-      minio:
-        condition: service_healthy
 
   # ---------- API Spring Boot ----------
   backend:
@@ -33,8 +31,9 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
-      MINIO_ENDPOINT: http://minio:9000
-      MINIO_PUBLIC_URL: https://img.${DOMAIN}
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT}
+      MINIO_REGION: ${MINIO_REGION:-auto}
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL}
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
       MINIO_BUCKET: ${MINIO_BUCKET}
@@ -48,8 +47,6 @@ services:
       LAR_ADMIN_SEED_PASSWORD: ${LAR_ADMIN_SEED_PASSWORD:-}
     depends_on:
       mysql:
-        condition: service_healthy
-      minio:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
@@ -78,64 +75,7 @@ services:
       retries: 10
       start_period: 30s
 
-  # ---------- Armazenamento das fotos ----------
-  minio:
-    image: quay.io/minio/minio:latest
-    container_name: lar_minio
-    restart: unless-stopped
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
-    command: server /data --console-address ":9001"
-    volumes:
-      - minio_data:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  # ---------- Cria o bucket e libera leitura pública ----------
-  minio-init:
-    image: quay.io/minio/mc:latest
-    container_name: lar_minio_init
-    depends_on:
-      minio:
-        condition: service_healthy
-    environment:
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
-      MINIO_BUCKET: ${MINIO_BUCKET}
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 $$MINIO_ACCESS_KEY $$MINIO_SECRET_KEY &&
-      mc mb --ignore-existing local/$$MINIO_BUCKET &&
-      mc anonymous set download local/$$MINIO_BUCKET
-      "
-    restart: "no"
-
-  # ---------- Backup das fotos (só roda quando chamado) ----------
-  minio-backup:
-    image: quay.io/minio/mc:latest
-    profiles: ["backup"]
-    depends_on:
-      minio:
-        condition: service_healthy
-    environment:
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
-      MINIO_BUCKET: ${MINIO_BUCKET}
-    volumes:
-      - /var/backups/lar/fotos:/backup
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 $$MINIO_ACCESS_KEY $$MINIO_SECRET_KEY &&
-      mc mirror --overwrite local/$$MINIO_BUCKET /backup
-      "
-    restart: "no"
-
 volumes:
   mysql_data:
-  minio_data:
   caddy_data:
   caddy_config:
