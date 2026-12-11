@@ -18,10 +18,12 @@ public class EmailService {
 
     public void enviar(String destinatario, String assunto, String corpo) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(destinatario);
+       
+		message.setFrom(remetente);
+		message.setTo(destinatario);
         message.setSubject(assunto);
         message.setText(corpo);
-        mailSender.send(message);
-	message.setFrom(remetente);
+        
+		mailSender.send(message);
     }
 }
