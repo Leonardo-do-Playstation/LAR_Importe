@@ -21,9 +21,9 @@ export class OngService {
   private readonly http = inject(HttpClient);
 
 
-  private readonly apiUrl = 'http://localhost:8080/ongs';
+  private readonly apiUrl = `${environment.apiUrl}/ongs`;
+  private readonly fotoUrl = `${environment.apiUrl}/ong/perfil/foto`;
 
-  private readonly fotoUrl = 'http://localhost:8080/ong/perfil/foto';
   listar(nome = '', cidade = ''): Observable<OngPublica[]> {
     let params = new HttpParams();
     if (nome.trim()) {
