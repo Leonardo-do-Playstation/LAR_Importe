@@ -1,3 +1,4 @@
+
 package com.lar.services;
 
 import com.lar.dtos.AtivarAdministradorDTO;
@@ -49,6 +50,7 @@ public class AdministradorService {
     @Value("${frontend.url:http://localhost:4200}")
     private String frontendUrl;
 
+    @Transactional
     public void convidar(
             CriarAdministradorDTO dto,
             String emailAdminCriador) {
@@ -66,35 +68,56 @@ public class AdministradorService {
         }
 
         String email = dto.email.trim().toLowerCase(Locale.ROOT);
+        String nome = dto.nome.trim();
         String codigo = dto.codigoAdmin.trim();
 
-        if (usuarioRepository.existsByEmail(email)
-                || conviteRepository.existsByEmailAndUtilizadoEmIsNull(email)) {
-
+        if (usuarioRepository.existsByEmail(email)) {
             throw new RegraDeNegocioException(
-                    "Este e-mail já possui uma conta ou convite pendente."
+                    "Este e-mail já possui uma conta cadastrada."
             );
         }
 
+        ConviteAdministrador convite =
+                conviteRepository.findByEmailAndUtilizadoEmIsNull(email)
+                        .orElse(null);
+
+
+        ConviteAdministrador conviteCodigo =
+                conviteRepository.findByCodigoAdminAndUtilizadoEmIsNull(codigo)
+                        .orElse(null);
+
         if (administradorRepository.existsByCodigoAdmin(codigo)
-                || conviteRepository.existsByCodigoAdminAndUtilizadoEmIsNull(codigo)) {
+                || (conviteCodigo != null
+                && (convite == null
+                || !conviteCodigo.getId().equals(convite.getId())))) {
 
             throw new RegraDeNegocioException(
                     "Código de administrador já utilizado ou reservado."
             );
         }
 
+
         String token = UUID.randomUUID().toString()
                 + UUID.randomUUID().toString();
 
-        ConviteAdministrador convite = new ConviteAdministrador(
-                hash(token),
-                dto.nome.trim(),
-                email,
-                codigo,
-                solicitante.getEmail(),
-                LocalDateTime.now().plusMinutes(15)
-        );
+        LocalDateTime novaExpiracao = LocalDateTime.now().plusMinutes(15);
+
+        if (convite == null) {
+            convite = new ConviteAdministrador(
+                    hash(token),
+                    nome,
+                    email,
+                    codigo,
+                    solicitante.getEmail(),
+                    novaExpiracao
+            );
+        } else {
+            convite.setTokenHash(hash(token));
+            convite.setNome(nome);
+            convite.setCodigoAdmin(codigo);
+            convite.setCriadoPor(solicitante.getEmail());
+            convite.setExpiraEm(novaExpiracao);
+        }
 
         conviteRepository.save(convite);
 
@@ -104,7 +127,7 @@ public class AdministradorService {
         emailService.enviar(
                 email,
                 "Convite para administrador — L.A.R.",
-                "Olá, " + dto.nome.trim() + "!\n\n"
+                "Olá, " + nome + "!\n\n"
                         + "Você foi convidado para administrar o L.A.R.\n"
                         + "Defina sua senha usando este link "
                         + "(válido por 15 minutos):\n"
@@ -116,7 +139,7 @@ public class AdministradorService {
         auditoriaService.registrar(
                 solicitante.getEmail(),
                 "CONVIDAR_ADMINISTRADOR",
-                "Convite para " + email
+                "Convite enviado ou reenviado para " + email
         );
     }
 
