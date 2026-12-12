@@ -1,3 +1,4 @@
+
 package com.lar.entities;
 
 import jakarta.persistence.*;
@@ -56,6 +57,30 @@ public class ConviteAdministrador {
     public String getCriadoPor() { return criadoPor; }
     public LocalDateTime getExpiraEm() { return expiraEm; }
     public LocalDateTime getUtilizadoEm() { return utilizadoEm; }
+
+    public void setTokenHash(String tokenHash) {
+        this.tokenHash = tokenHash;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setCodigoAdmin(String codigoAdmin) {
+        this.codigoAdmin = codigoAdmin;
+    }
+
+    public void setCriadoPor(String criadoPor) {
+        this.criadoPor = criadoPor;
+    }
+
+    public void setExpiraEm(LocalDateTime expiraEm) {
+        this.expiraEm = expiraEm;
+    }
 
     public void setUtilizadoEm(LocalDateTime data) {
         this.utilizadoEm = data;
