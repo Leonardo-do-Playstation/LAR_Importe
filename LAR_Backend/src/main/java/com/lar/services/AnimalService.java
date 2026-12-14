@@ -1,3 +1,4 @@
+
 package com.lar.services;
 
 import com.lar.dtos.AlterarStatusAnimalDTO;
@@ -22,9 +23,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import java.util.Set;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -51,7 +52,7 @@ public class AnimalService {
                 .collect(Collectors.toList());
     }
 
-        private void validarFoto(MultipartFile foto) {
+    private void validarFoto(MultipartFile foto) {
         if (foto == null || foto.isEmpty()) {
             return;
         }
@@ -66,7 +67,6 @@ public class AnimalService {
     }
 
     public AnimalResponseDTO cadastrar(CadastroAnimalDTO dto, MultipartFile foto, String emailOngAutenticada) {
-
         validarFoto(foto);
 
         Ong ong = buscarOngAutenticada(emailOngAutenticada);
@@ -102,6 +102,8 @@ public class AnimalService {
     public AnimalResponseDTO editar(Long idAnimal, CadastroAnimalDTO dto, MultipartFile foto,
             String emailOngAutenticada) {
 
+        validarFoto(foto);
+
         Animal animal = buscarAnimalDaOng(idAnimal, emailOngAutenticada);
 
         animal.nome = dto.nome;
@@ -113,17 +115,22 @@ public class AnimalService {
         animal.cor = dto.cor;
         animal.descricao = dto.descricao;
 
+        String fotoAnterior = animal.foto;
+
         if (foto != null && !foto.isEmpty()) {
-            storageService.delete(animal.foto);
             animal.foto = storageService.upload(foto);
         }
 
         Animal salvo = animalRepository.save(animal);
+
+        if (foto != null && !foto.isEmpty()) {
+            storageService.delete(fotoAnterior);
+        }
+
         return toResponseDTO(salvo);
     }
 
     public AnimalResponseDTO alterarStatus(Long idAnimal, AlterarStatusAnimalDTO dto, String emailOngAutenticada) {
-
         Animal animal = buscarAnimalDaOng(idAnimal, emailOngAutenticada);
 
         StatusAnimal novoStatus;
@@ -167,10 +174,7 @@ public class AnimalService {
     }
 
     public Page<AnimalDetalhesDTO> buscarComFiltros(String especie, String porte, String sexo, String status,
-                                                 String raca, String cor,
-                                                 Integer idadeMinima, Integer idadeMaxima,
-                                                 Long idOng,
-                                                 Pageable pageable) {
+            String raca, String cor, Integer idadeMinima, Integer idadeMaxima, Long idOng, Pageable pageable) {
 
         StatusAnimal statusFiltro;
         if (status != null && !status.isBlank()) {
@@ -184,16 +188,16 @@ public class AnimalService {
         }
 
         Specification<Animal> filtro = Specification
-            .where(AnimalSpecification.comEspecie(especie))
-            .and(AnimalSpecification.comPorte(porte))
-            .and(AnimalSpecification.comSexo(sexo))
-            .and(AnimalSpecification.comStatus(statusFiltro))
-            .and(AnimalSpecification.comRaca(raca))
-            .and(AnimalSpecification.comCor(cor))
-            .and(AnimalSpecification.comIdadeMinima(idadeMinima))
-            .and(AnimalSpecification.comIdadeMaxima(idadeMaxima))
-            .and(AnimalSpecification.comOngId(idOng))
-            .and(AnimalSpecification.ongDisponivelPublicamente());
+                .where(AnimalSpecification.comEspecie(especie))
+                .and(AnimalSpecification.comPorte(porte))
+                .and(AnimalSpecification.comSexo(sexo))
+                .and(AnimalSpecification.comStatus(statusFiltro))
+                .and(AnimalSpecification.comRaca(raca))
+                .and(AnimalSpecification.comCor(cor))
+                .and(AnimalSpecification.comIdadeMinima(idadeMinima))
+                .and(AnimalSpecification.comIdadeMaxima(idadeMaxima))
+                .and(AnimalSpecification.comOngId(idOng))
+                .and(AnimalSpecification.ongDisponivelPublicamente());
 
         return animalRepository.findAll(filtro, pageable)
                 .map(this::paraDetalhesDTO);
@@ -210,7 +214,7 @@ public class AnimalService {
         dto.porte = animal.porte;
         dto.cor = animal.cor;
         dto.descricao = animal.descricao;
-        dto.foto = animal.foto;
+        dto.foto = storageService.publicUrl(animal.foto);
         dto.status = animal.status.name();
         dto.idOng = animal.ong.getId();
         dto.nomeOng = animal.ong.getNome();
@@ -243,7 +247,7 @@ public class AnimalService {
         dto.porte = animal.porte;
         dto.cor = animal.cor;
         dto.descricao = animal.descricao;
-        dto.foto = animal.foto;
+        dto.foto = storageService.publicUrl(animal.foto);
         dto.status = animal.status.name();
 
         OngPublicaDTO ongDto = new OngPublicaDTO();
@@ -253,6 +257,7 @@ public class AnimalService {
         ongDto.telefone = animal.ong.getTelefone();
         ongDto.endereco = animal.ong.getEndereco();
         ongDto.observacoes = animal.ong.getObservacoes();
+        ongDto.foto = storageService.publicUrl(animal.ong.getFoto());
         dto.ong = ongDto;
 
         return dto;
