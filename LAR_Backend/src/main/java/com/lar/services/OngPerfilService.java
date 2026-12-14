@@ -1,3 +1,4 @@
+
 package com.lar.services;
 
 import com.lar.dtos.AtualizarPerfilOngDTO;
@@ -151,7 +152,7 @@ public class OngPerfilService {
         dto.endereco = ong.getEndereco();
         dto.observacoes = ong.getObservacoes();
         dto.cnpj = ong.getCnpj();
-        dto.foto = ong.getFoto();
+        dto.foto = storageService.publicUrl(ong.getFoto());
         dto.status = ong.getStatus().name();
         dto.dataCadastro = ong.getData_cadastro();
         return dto;
@@ -165,7 +166,7 @@ public class OngPerfilService {
         dto.telefone = ong.getTelefone();
         dto.endereco = ong.getEndereco();
         dto.observacoes = ong.getObservacoes();
-        dto.foto = ong.getFoto();
+        dto.foto = storageService.publicUrl(ong.getFoto());
         return dto;
     }
 }
