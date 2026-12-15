@@ -17,6 +17,7 @@ import { OngAvatarComponent } from '../../components/ong-avatar/ong-avatar.compo
 import { linkMaps, linkWhatsapp } from '../../services/contato-ong.service';
 import { OngBannerComponent } from '../../components/ong-banner/ong-banner.component';
 import { BotaoContatoComponent } from '../../components/botao-contato/botao-contato.component';
+import { AnalyticsService } from '../../services/analytics.service';
 
 @Component({
   selector: 'app-detalhe-ong',
@@ -38,6 +39,7 @@ export class DetalheOngComponent implements OnInit {
   private readonly catalogoAnimaisService = inject(CatalogoAnimaisService);
   private readonly favoritoService = inject(FavoritoService);
   private readonly authService = inject(AuthService);
+  private readonly analytics = inject(AnalyticsService);
 
   ong: OngPublica | null = null;
 
@@ -85,6 +87,7 @@ export class DetalheOngComponent implements OnInit {
         this.ong = ong;
         this.carregando = false;
         this.carregarAnimais(ong.id);
+        this.analytics.evento('ver_ong', { ong_id: ong.id });
       },
 
       error: (erro: HttpErrorResponse) => {
@@ -164,6 +167,18 @@ export class DetalheOngComponent implements OnInit {
       !this.ong.telefone &&
       !this.ong.observacoes
     );
+  }
+
+    registrarContato(canal: 'whatsapp' | 'maps'): void {
+    if (!this.ong) {
+      return;
+    }
+
+    this.analytics.evento('clicou_contato', {
+      origem: 'ong',
+      canal,
+      ong_id: this.ong.id,
+    });
   }
 
   get urlWhatsapp(): string | null {

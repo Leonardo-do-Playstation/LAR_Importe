@@ -123,14 +123,16 @@
                 @if (urlWhatsapp) {
 
                 <app-botao-contato tipo="whatsapp" [href]="urlWhatsapp" texto="WhatsApp"
-                    [rotulo]="'Falar no WhatsApp com a ONG ' + animal.ong.nome + ' (abre em nova aba)'" />
+                    [rotulo]="'Falar no WhatsApp com a ONG ' + animal.ong.nome + ' (abre em nova aba)'"
+                    (click)="registrarContato('whatsapp')" />
 
                 }
 
                 @if (urlMaps) {
 
                 <app-botao-contato tipo="maps" [href]="urlMaps" texto="Ver no mapa"
-                    [rotulo]="'Ver no mapa o endereço da ONG ' + animal.ong.nome + ' no Google Maps (abre em nova aba)'" />
+                    [rotulo]="'Ver no mapa o endereço da ONG ' + animal.ong.nome + ' no Google Maps (abre em nova aba)'"
+                    (click)="registrarContato('maps')" />
                 }
             </div>
             }

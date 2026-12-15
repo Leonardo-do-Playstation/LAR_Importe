@@ -12,6 +12,9 @@ import { BotaoVoltarComponent } from '../../components/botao-voltar/botao-voltar
 import { MensagemEstadoComponent } from '../../components/mensagem-estado/mensagem-estado.component';
 import { BotaoContatoComponent } from '../../components/botao-contato/botao-contato.component';
 import { linkMaps, linkWhatsapp } from '../../services/contato-ong.service';
+
+import { AnalyticsService } from '../../services/analytics.service';
+
 @Component({
   selector: 'app-detalhe-animal',
   standalone: true,
@@ -24,6 +27,7 @@ export class DetalheAnimalComponent implements OnInit {
   private readonly catalogoAnimaisService = inject(CatalogoAnimaisService);
   private readonly favoritoService = inject(FavoritoService);
   private readonly authService = inject(AuthService);
+  private readonly analytics = inject(AnalyticsService);
 
   animal: AnimalCatalogo | null = null;
 
@@ -67,10 +71,14 @@ export class DetalheAnimalComponent implements OnInit {
     this.erro = '';
 
     this.catalogoAnimaisService.buscarPorId(id).subscribe({
-      next: (animal) => {
+            next: (animal) => {
         this.animal = animal;
         this.carregando = false;
         this.carregarEstadoFavorito(animal.id);
+        this.analytics.evento('ver_animal', {
+          animal_id: animal.id,
+          status: animal.status,
+        });
       },
 
       error: (erro: HttpErrorResponse) => {
@@ -117,9 +125,12 @@ export class DetalheAnimalComponent implements OnInit {
       : this.favoritoService.favoritar(this.animal.id);
 
     acao.subscribe({
-      next: () => {
+            next: () => {
         this.favoritado = !this.favoritado;
         this.processandoFavorito = false;
+        this.analytics.evento(this.favoritado ? 'favoritou' : 'desfavoritou', {
+          animal_id: this.animal?.id,
+        });
       },
 
       error: (erro: HttpErrorResponse) => {
@@ -140,6 +151,18 @@ export class DetalheAnimalComponent implements OnInit {
           this.erroFavorito = 'Não foi possível favoritar este animal.';
         }
       },
+    });
+  }
+
+    registrarContato(canal: 'whatsapp' | 'maps'): void {
+    if (!this.animal) {
+      return;
+    }
+
+    this.analytics.evento('clicou_contato', {
+      origem: 'animal',
+      canal,
+      animal_id: this.animal.id,
     });
   }
 

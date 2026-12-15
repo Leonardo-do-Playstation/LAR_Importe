@@ -10,7 +10,8 @@
 
         } @else if (naoEncontrado) {
 
-        <app-mensagem-estado tipo="erro" titulo="ONG indisponível." texto="Esta ONG não está disponível para consulta pública." />
+        <app-mensagem-estado tipo="erro" titulo="ONG indisponível."
+            texto="Esta ONG não está disponível para consulta pública." />
 
         } @else if (erro) {
 
@@ -59,9 +60,9 @@
 
                     <dd class="detalhe-ong__acoes">
                         <app-botao-contato tipo="maps" [href]="urlMaps" texto="Ver no mapa"
-                            [rotulo]="'Ver no mapa o endereço da ONG ' + ong.nome + ' no Google Maps (abre em nova aba)'" />
+                            [rotulo]="'Ver no mapa o endereço da ONG ' + ong.nome + ' no Google Maps (abre em nova aba)'"
+                            (click)="registrarContato('maps')" />
                     </dd>
-
                     }
                 </div>
 
@@ -77,7 +78,8 @@
 
                     <dd class="detalhe-ong__acoes">
                         <app-botao-contato tipo="whatsapp" [href]="urlWhatsapp" texto="WhatsApp"
-                            [rotulo]="'Falar no WhatsApp com a ONG ' + ong.nome + ' (abre em nova aba)'" />
+                            [rotulo]="'Falar no WhatsApp com a ONG ' + ong.nome + ' (abre em nova aba)'"
+                            (click)="registrarContato('whatsapp')" />
                     </dd>
 
                     }

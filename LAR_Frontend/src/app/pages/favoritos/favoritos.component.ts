@@ -7,6 +7,7 @@ import { AnimalCardComponent } from '../../components/animal-card/animal-card.co
 import { BotaoVoltarComponent } from '../../components/botao-voltar/botao-voltar.component';
 import { MensagemEstadoComponent } from '../../components/mensagem-estado/mensagem-estado.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
+import { AnalyticsService } from '../../services/analytics.service';
 
 @Component({
   selector: 'app-favoritos',
@@ -17,7 +18,7 @@ import { SkeletonComponent } from '../../components/skeleton/skeleton.component'
 })
 export class FavoritosComponent implements OnInit {
   private readonly favoritoService = inject(FavoritoService);
-
+  private readonly analytics = inject(AnalyticsService);
   animais: AnimalCatalogo[] = [];
 
   carregando = true;
@@ -32,9 +33,10 @@ export class FavoritosComponent implements OnInit {
     this.erro = '';
 
     this.favoritoService.listar().subscribe({
-      next: (favoritos) => {
+        next: (favoritos) => {
         this.animais = favoritos.map((favorito) => favorito.animal);
         this.carregando = false;
+        this.analytics.evento('ver_favoritos', { quantidade: favoritos.length });
       },
 
       error: () => {

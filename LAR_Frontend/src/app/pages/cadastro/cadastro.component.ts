@@ -14,6 +14,8 @@ import { TermosComponent } from '../termos/termos.component';
 import { PrivacidadeComponent } from '../privacidade/privacidade.component';
 import type { FormularioComAlteracoesPendentes } from '../../services/confirmar-saida-formulario.guard';
 import { environment } from '../../../environments/environment';
+import { AnalyticsService } from '../../services/analytics.service';
+
 
 @Component({
   selector: 'app-cadastro',
@@ -57,6 +59,7 @@ export class CadastroComponent implements FormularioComAlteracoesPendentes {
     private router: Router,
     private http: HttpClient,
     private authService: AuthService,
+    private analytics: AnalyticsService,
   ) {
     this.tipo = this.route.snapshot.data['tipo'] ?? 'adotante';
 
@@ -154,6 +157,7 @@ export class CadastroComponent implements FormularioComAlteracoesPendentes {
     this.http.post(`${this.apiUrl}/adotantes/cadastro`, dados).subscribe({
       next: () => {
         this.cadastroForm.markAsPristine();
+        this.analytics.evento('cadastro_adotante');
         console.log('Cadastro de adotante realizado com sucesso.');
 
         this.loginAutomatico(dados.email, dados.senha);
@@ -178,6 +182,7 @@ export class CadastroComponent implements FormularioComAlteracoesPendentes {
     this.http.post(`${this.apiUrl}/ongs/cadastro`, dados).subscribe({
       next: () => {
         this.cadastroForm.markAsPristine();
+        this.analytics.evento('cadastro_ong');
         console.log('Cadastro de ONG realizado com sucesso.');
 
         this.loginAutomatico(dados.email, dados.senha);
